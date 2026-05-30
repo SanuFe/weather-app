@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="weather_stylesheet.css">
+    <title>The Weather App</title>
+    <link rel="icon" type="image/x-icon" href="sun.png">
+</head>
+
+<body>
+    <div class="mainContainer">
+        <div class="leftSide">
+            <div class="inputForm">
+                <form action="taker.php" onsubmit="doer(event)" method="post">
+                    <label for="enter">Enter City:</label>
+                    <input type="text" id="enter" name="fdb">
+                    <button type="submit">Click Me!</button>
+                </form>
+                <br>
+                <div class="userCityInfoArea">
+                    <img src="kOnzy.gif" id="userCityWeatherIcon" width="100px" height="100px">
+                </div>
+                <div class="userCityData">
+                    <p id="userCityWeather" align="center">Please enter a city above!</p>
+                    <p id="userCityTemp" align="center"></p>
+					<p id="userCityLastUpdated" align="center"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="rightSide">
+            <center><p id="putLocationName" style="font-size:25px">In Your Location....</p></center>
+            <div class="top-sections">
+                <div class="weatherAndIcon">
+                    <img src="kOnzy.gif" alt="loading-gif" id="loading" width="150px" height="150px" align="middle">
+                    <p id="weatherText">please wait for weather</p>
+                </div>
+                <div class="tempOnly">
+                    <p id="tempText">please wait for temp</p><br><br>
+					<p id="geoCityLastUpdated"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    function doer(event) {
+	//for: user entered cities
+			event.preventDefault();
+			        const formData = new FormData(document.querySelector('form'));
+		var userCityCache=formData.get('fdb');
+		var usercache_CityName=localStorage.usercache_CityName;
+			if(localStorage.usercache_when != null && parseInt(localStorage.usercache_when) + 30000 > Date.now()&&usercache_CityName.toLowerCase()==userCityCache.toLowerCase()) {
+			
+			let freshness = Math.round((Date.now() - localStorage.usercache_when)/1000) + " second(s)";
+			
+			document.getElementById("userCityWeather").innerHTML = localStorage.usercache_Weather;
+			document.getElementById("userCityWeather").style.fontSize = "35px";
+			document.getElementById("userCityTemp").innerHTML = localStorage.usercache_Temperature;
+		    document.getElementById("userCityTemp").innerHTML+="°C";
+			document.getElementById("userCityTemp").style.fontSize = "35px"
+			var cityIcon_forcache =  localStorage.usercache_Icon;
+            document.getElementById("userCityWeatherIcon").src = iconchange(cityIcon_forcache);
+
+			document.getElementById("userCityLastUpdated").innerHTML = "Cashed "+freshness+" ago";
+
+
+		}else{
+        fetch('https://mi-linux.wlv.ac.uk/~2406988/final/prototype3/taker.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(response => {
+            console.log(response);
+
+            document.getElementById("userCityWeather").innerHTML = response.description;
+			document.getElementById("userCityWeather").style.fontSize = "35px";
+            document.getElementById("userCityTemp").innerHTML = response.temperature+"°C";
+			document.getElementById("userCityTemp").style.fontSize = "35px";
+			document.getElementById("userCityLastUpdated").innerHTML = "Last updated: "+response.time_added+" (GMT)";
+			
+
+            var userEnterIcon = response.icon;
+			document.getElementById("userCityWeatherIcon").src = iconchange(userEnterIcon);
+			
+			localStorage.usercache_Icon=response.icon;
+			localStorage.usercache_CityName=response.city_name;
+			localStorage.usercache_Weather = response.description;
+			localStorage.usercache_Temperature = response.temperature;
+			localStorage.usercache_when = Date.now()			
+        })
+        .catch(err => {
+            console.log(err);
+			document.getElementById("userCityWeatherIcon").src="wrong.png";
+			document.getElementById("userCityWeather").innerHTML = "Something went wrong";
+            document.getElementById("userCityTemp").innerHTML = "Refresh the page-- try again";
+			
+        });
+    }
+	}
+
+function iconchange(iconID){
+	if (iconID=="01d"){
+		return "clear_skym.png";
+	}else if (iconID=="01n"){
+		return "clear_skyn.png";
+	}else if (iconID=="02d"||iconID=="02n"){
+		return "few_clouds.png";
+	}else if (iconID=="03d"||iconID=="03n"){
+		return "scatterd_clouds.png";
+	}else if (iconID=="04d"||iconID=="04n"){
+		return "broken_clouds.png";
+	}else if (iconID=="09d"||iconID=="09n"){
+		return "shower_rain.png";
+	}else if (iconID=="10d"){
+		return "rainM.png";
+	}else if (iconID=="10n"){
+		return "rainN.png";
+	}else if (iconID=="11d"||iconID=="11n"){
+		return "thunderstorm.png";
+	}else if (iconID=="13d"||iconID=="13n"){
+		return "snow.png";
+	}else if (iconID=="50d"||iconID=="50n"){
+		return "mist.png";
+	}
+}
+
+    function doer_g() {
+	//for: geolocation cities
+		if(localStorage.gcache_when != null && parseInt(localStorage.gcache_when) + 30000 > Date.now()) {
+			
+			let freshness = Math.round((Date.now() - localStorage.gcache_when)/1000) + " second(s)";
+			
+			document.getElementById("weatherText").innerHTML = localStorage.gcache_Weather;
+			document.getElementById("weatherText").style.fontSize = "25px";
+			document.getElementById("tempText").innerHTML = localStorage.gcache_Temperature;
+		    document.getElementById("tempText").innerHTML+="°C";
+			document.getElementById("tempText").style.fontSize = "50px";
+			document.getElementById("putLocationName").innerHTML=localStorage.gcache_CityName;
+			document.getElementById("putLocationName").style.fontSize = "35px";
+			var gcityIcon =  localStorage.gcache_Icon;
+            document.getElementById("loading").src = iconchange(gcityIcon);
+			
+			
+			
+			
+			document.getElementById("geoCityLastUpdated").innerHTML = "Cashed "+freshness+" ago";
+
+		} else {
+        const formData_g = new FormData(document.querySelector('#sendlatlon'));
+
+
+        fetch('https://mi-linux.wlv.ac.uk/~2406988/final/prototype3/taker_g.php', {
+            method: 'POST',
+            body: formData_g,
+
+        })
+        .then(response => response.json())
+        .then(response => {
+            console.log(response);
+            document.getElementById("putLocationName").innerHTML = response.city_name;
+			document.getElementById("putLocationName").style.fontSize = "35px";
+            document.getElementById("weatherText").innerHTML = response.description;
+			document.getElementById("weatherText").style.fontSize = "25px";
+            document.getElementById("tempText").innerHTML = response.temperature+"°C";
+			document.getElementById("tempText").style.fontSize = "50px";
+			document.getElementById("geoCityLastUpdated").innerHTML = "Last updated: "+response.time_added+" (GMT)";
+
+            var cityIcon = response.icon;
+			document.getElementById("loading").src = iconchange(cityIcon);
+			
+			localStorage.gcache_Icon=response.icon;
+			localStorage.gcache_CityName=response.city_name;
+			localStorage.gcache_Weather = response.description;
+			localStorage.gcache_Temperature = response.temperature;
+			localStorage.gcache_when = Date.now();
+        })
+        .catch(err => {
+            console.log(err);
+			document.getElementById("loading").src="wrong.png";
+			document.getElementById("putLocationName").innerHTML = "Something went wrong";
+			document.getElementById("weatherText").innerHTML = "";
+            document.getElementById("tempText").innerHTML = "Refresh the page-- try again";
+        });
+	
+    }
+
+	}
+
+    function geolocation(callback) { //prompts geolocation position getting
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    var lat = position.coords.latitude;
+                    var lon = position.coords.longitude;
+					console.log(lat,lon);
+
+					callback(lat, lon);//used as getting geolocation takes a while
+
+					return (lat,lon);
+                     
+                }
+            );
+        } else {
+            document.getElementById("tempText").innerHTML = "Geolocation is not supported by this browser.";
+            document.getElementById("weatherText").innerHTML = "Geolocation is not supported by this browser.";
+        }
+		
+    }
+
+    window.onload = function () {
+    geolocation(function(lat, lon) {
+		//the lat and lon needed for geolocation is sent via an invisible form below seen
+        document.getElementById("field1").value = lat;
+        document.getElementById("field2").value = lon;
+        doer_g();
+    });
+		
+    };
+
+    document.getElementById("enter").addEventListener('keypress', function (event) { // Used so that pressing Enter sends the data like clicking button would
+        if (event.key == 'Enter') {
+            event.preventDefault();
+            doer(event);
+        }
+    })
+</script>
+
+<form id="sendlatlon" action="taker_g.php" method="POST">
+    <input type="hidden" id="field1" name="lat">
+    <input type="hidden" id="field2" name="lon">
+</form>
+
+</body>
+</html>

@@ -1,0 +1,85 @@
+body {
+            display: flex;
+			flex: 1;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 10px;
+            background-image:url("bckg.webp");
+			background-repeat:no-repeat;
+			background-size: cover;
+			font-family: tahoma;
+        }
+
+        .mainContainer {
+            display: flex;
+			flex: 1;
+            gap: 20px;
+            width: 80%;
+        }
+		
+		.inputForm{
+			display: flex;
+			flex-direction:column;
+			justify-content: center;
+			align-items: center;
+
+		}
+
+        .leftSide, .rightSide {
+            flex: 1;
+            border: 2px solid #000;
+			border-radius:10px;
+            padding: 10px;
+            box-sizing: border-box;
+			box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+			background-color:#66ccff;
+			
+			}
+			 
+.leftSide {
+    background: linear-gradient(135deg, #66ccff, #004080);	}		 
+.rightSide {
+    background: linear-gradient(135deg, #004080, #66ccff);
+}
+			 
+			 
+			 
+			
+
+
+/* this is here for if future additions happen*/
+        .top-sections {
+            display: flex;
+            flex: 1;
+            gap: 10px;
+        }
+
+        .weatherAndIcon, .tempOnly {
+            flex: 1;
+            
+            text-align: center;
+            padding: 10px;
+            
+        }
+
+
+		
+		.loadingGIFs{
+			flex: 1;
+			margin: 0 30px;
+			
+		.userCityInfoArea{
+		
+			display: flex;
+			justify-content: center;
+			align-items: rows;
+			
+		}	
+		
+		.userCityData{
+			display: flex;
+			justify-content: center;
+			align-items: rows;
+			text-align:center;
+			}
